@@ -47,24 +47,4 @@ export const DEFAULT_SETTINGS = {
     maggieVoice: 'Kore',    // Maggie's TTS voice
 };
 
-// AAC core vocabulary for word prediction (~200 most common)
-export const CORE_VOCABULARY = [
-    "MOM", "DAD", "HELP", "YES", "NO", "HI", "BYE", "PLAY", "STOP", "GO",
-    "MORE", "DONE", "WANT", "NEED", "LIKE", "LOVE", "EAT", "DRINK", "SLEEP",
-    "BATH", "BOOK", "TOY", "BALL", "DOG", "CAT", "HAPPY", "SAD", "HURT",
-    "SICK", "TIRED", "HOT", "COLD", "BIG", "SMALL", "UP", "DOWN", "IN",
-    "OUT", "ON", "OFF", "OPEN", "CLOSE", "COME", "HERE", "THERE", "THIS",
-    "THAT", "WHAT", "WHERE", "WHO", "WHY", "HOW", "WHEN", "PLEASE", "THANK",
-    "SORRY", "GOOD", "BAD", "NEW", "OLD", "NICE", "FUN", "HOME", "SCHOOL",
-    "PARK", "CAR", "BUS", "WATER", "MILK", "JUICE", "FOOD", "BREAD", "APPLE",
-    "BANANA", "COOKIE", "CANDY", "ICE", "CREAM", "PIZZA", "CHICKEN", "FISH",
-    "RED", "BLUE", "GREEN", "YELLOW", "BLACK", "WHITE", "PINK", "PURPLE",
-    "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE",
-    "TEN", "FRIEND", "BROTHER", "SISTER", "BABY", "BOY", "GIRL", "MAN",
-    "WOMAN", "TEACHER", "DOCTOR", "MUSIC", "SING", "DANCE", "RUN", "WALK",
-    "SIT", "STAND", "JUMP", "LOOK", "SEE", "HEAR", "FEEL", "THINK", "KNOW",
-    "MAKE", "GIVE", "TAKE", "PUT", "GET", "FIND", "SHOW", "TELL", "SAY",
-    "ASK", "READ", "WRITE", "DRAW", "COLOR", "CUT", "PUSH", "PULL", "WASH",
-    "CLEAN", "OUTSIDE", "INSIDE", "TODAY", "AGAIN", "ALL", "SOME", "MANY",
-    "VERY", "REALLY", "ALSO", "JUST", "STILL", "AWAY", "BACK", "HELLO",
-];
+export { CORE_VOCABULARY } from './vocabulary';

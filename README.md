@@ -1,154 +1,44 @@
-# 🚀 EyeSpeak Herolink 1: Mission Control for Young Pilots
+# EyeSpeak
 
-An AI-powered eye-tracking communication device for non-verbal children. Turns speech practice and body awareness into a superhero mission.
+A talking board you control by looking. Look at a word, hold, and it joins your message. Look at **SPEAK** and the computer says it out loud. It opens with **Snow Day**: a snowball fight that also shows how well the eye control is working, and a giant ice piano.
 
-**Built with:** React + TypeScript + MediaPipe + Gemini Live Audio + Gemini TTS
+**This is an early version, not a medical device.** It has been tested with simulated input and one still picture of a face. It has not been tested with children. Always keep the person's usual way of communicating nearby, and involve a speech therapist.
 
----
+## Run it
 
-## ✨ What's New in v2.0
-
-### Eye Tracking Improvements
-- **5-Point Gaze Calibration** — personalized gaze-to-screen mapping per child
-- **Blink Detection** — EAR (Eye Aspect Ratio) algorithm prevents false selections during blinks
-- **Adjustable Sensitivity** — configurable smoothing, head/iris sensitivity, and dwell time
-- **Face Detection Indicator** — warns when child's face is not visible
-
-### Communication Upgrades
-- **Word Prediction** — after typing 2+ letters, top-3 word suggestions appear (200-word AAC core vocabulary)
-- **Audio Feedback** — rising pitch tick sound during dwell, confirmation chime on selection
-- **Haptic Feedback** — vibration on selection (mobile/tablet)
-- **Session History** — selections persisted in localStorage for caregiver review
-
-### Architecture
-- **Decomposed from 724-line god file** into 15+ focused modules (hooks, components, utils)
-- Every file under 200 lines
-- Clean separation: tracking logic, UI components, audio, prediction
-
----
-
-## 🛠 Setup & Requirements
-
-### Browser Mode (PC/Mac/Tablet)
-- **Browser**: Google Chrome or Microsoft Edge (for best eye tracking)
-- **Hardware**: Webcam + microphone
-- **Permissions**: Allow Camera and Microphone access
-
-### VR Mode (Meta Quest 2/3/Pro)
-- Open **Meta Quest Browser** and navigate to the app URL
-- Enable **Passthrough** mode for real-world visibility
-
----
-
-## 🧠 How It Works
-
-### Eye-Gaze Tracking
-1. **Calibration** — On first launch, child looks at 5 dots (corners + center) to personalize tracking
-2. **Targeting Reticle** — child looks at a letter or button
-3. **Dwell Selection** — holding gaze for 1.5s triggers the action (configurable)
-4. **Blink Safety** — blinks are detected and ignored to prevent accidental selections
-5. **Energy Charging** — orbit particles and rising pitch provide visual + audio feedback
-
-### The Voices
-- **Maggie (Mission Support)** — warm, encouraging AI assistant via Gemini Live Audio
-- **Pilot Voice (The Child)** — selected letters/words spoken in a child-appropriate voice via Gemini TTS
-
-### Word Prediction
-After typing 2+ letters, the system suggests words from a 200-word AAC core vocabulary:
-- Type "H-E-L" → suggests "HELLO", "HELP"
-- Select a prediction to complete the word instantly
-
-### Body Awareness
-MediaPipe Pose tracks the child's body. The "Armour Integrity" panel shows which body parts are detected, encouraging movement and body awareness.
-
-### Emergency Help
-Large, easy-to-select buttons for safety situations:
-- 🛑 Bad Touch
-- 🩹 I Am Hurt
-- 🤢 I Feel Sick
-- 🗺️ I Am Lost
-
-### Caregiver Console
-Parents can open a text chat with an AI advisor for questions about:
-- Autism communication strategies
-- AAC best practices
-- Interpreting their child's selection patterns
-- Adjusting system settings
-
----
-
-## 📋 Quick Start
+You need [Node.js](https://nodejs.org) 22.18 or newer, Chrome or Edge, and a webcam.
 
 ```bash
-# 1. Clone
-git clone https://github.com/artofray/EyeSpeak-Herolink-1.git
-cd EyeSpeak-Herolink-1
-
-# 2. Install
 npm install
+```
 
-# 3. Set API key
-echo "GEMINI_API_KEY=your_key_here" > .env.local
-
-# 4. Run
+```bash
 npm run dev
 ```
 
-Open `http://localhost:3000` in Chrome.
+Open the address it prints. No account or AI key is needed. `npm run build` makes a copy to host, and `npm test` runs the checks.
 
----
+## How it works
 
-## 📁 Project Structure
+1. **Follow the ship.** Nine dots teach the app how this person's eyes move.
+2. **Snowball fight.** The yeti hides in 11 places. Hold your look on it to throw. **TALK** is always on screen, so nobody has to win to speak.
+3. **Ice piano.** Look at a key to play it, or follow the glowing keys through a song. The tunes are in the public domain.
+4. **Talking board.** Twelve big keys, always in the same places. Nothing is spoken until SPEAK is picked, and it says exactly the words shown.
 
-```
-src/
-├── App.tsx                     # Main app (< 280 lines)
-├── main.tsx                    # Entry point
-├── constants.ts                # Config, vocabulary, settings
-├── types.ts                    # TypeScript interfaces
-├── hooks/
-│   ├── useGazeTracking.ts      # FaceMesh + iris + blink detection
-│   ├── usePoseTracking.ts      # Body pose + skeleton drawing
-│   ├── useDwell.ts             # Dwell selection + cooldown
-│   └── useMaggieSession.ts     # Gemini Live Audio + TTS
-├── components/
-│   ├── HeroButton.tsx          # Gaze-selectable hex button
-│   ├── GazeReticle.tsx         # Targeting cursor
-│   ├── CalibrationScreen.tsx   # 5-point calibration wizard
-│   ├── WordPrediction.tsx      # Word suggestions
-│   ├── CaregiverChat.tsx       # Parent/caregiver AI chat
-│   └── HelpMenu.tsx            # Emergency help overlay
-└── utils/
-    ├── audioHelpers.ts         # PCM encode/decode, audio feedback
-    └── wordPrediction.ts       # AAC vocabulary + prediction
-```
+A key is picked once per look, a blink never picks anything, and picking pauses when no face is visible. Mouse, touch and eye trackers that move the mouse pointer also work, and are more precise than a webcam.
 
----
+## Privacy
 
-## 💡 Troubleshooting
+Face tracking and speech run on this computer. The camera is used without the microphone, pictures are never saved, and only voices built into the computer are used. The built version also tells the browser to block connections to other websites. Look time, voice and sound choices are saved in the browser; messages are not.
 
-- **Gaze not working?** Make sure room is well-lit, camera at eye level. Try re-calibrating.
-- **Too many false selections?** Increase dwell time in settings or reduce sensitivity.
-- **Tracking jittery?** Increase smoothing factor. Close other tabs.
-- **No sound?** Check system volume. Make sure browser tab isn't muted.
-- **"No Face Detected"?** Move the child closer to camera, ensure face is fully visible.
+## What we can and can't claim
 
----
+- Reviews of eye-gaze communication devices found [some positive results but limited, weak evidence](https://pubmed.ncbi.nlm.nih.gov/28862491/), so careful testing matters.
+- One small study of nine nonspeaking autistic people found eye movements [consistent with some of them choosing their own words](https://pubmed.ncbi.nlm.nih.gov/32398782/) on a letterboard. How to read it is debated.
+- Eye exercises are [not shown to help learning difficulties](https://aao.org/eye-health/tips-prevention/vision-training-not-proven-to-make-vision-sharper). The game is for fun and aiming, not treatment.
 
-## 🔧 Configuration
+## The earlier version
 
-Settings in `src/constants.ts` under `DEFAULT_SETTINGS`:
+The AI character version is untouched at `/maggie.html` when running `npm run dev`. See [MAGGIE.md](MAGGIE.md) before using it.
 
-| Setting | Default | Description |
-|---------|---------|-------------|
-| `dwellTime` | 1500ms | Time to hold gaze before selection |
-| `smoothingFactor` | 0.15 | Gaze smoothing (0.05=smooth, 0.4=responsive) |
-| `gazeSensitivity` | 3.5 | Iris movement multiplier |
-| `headSensitivity` | 2.5 | Head movement multiplier |
-| `blinkThreshold` | 0.2 | EAR below this = blink detected |
-| `voiceName` | Puck | Child's TTS voice |
-| `maggieVoice` | Kore | Maggie's voice |
-
----
-
-**Mission Directive:** *Be patient, be loud with your praise, and have fun. Every letter spelled is a successful mission completed.* 🎖️
+Face tracking: Google MediaPipe (Apache 2.0). Fonts: Lexend and Bowlby One (SIL Open Font License).
