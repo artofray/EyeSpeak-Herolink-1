@@ -41,3 +41,15 @@ export function splat(hit: boolean) {
     burst(0, 0.35, 300, 1400, 0.05); burst(0.4, 0.22, 1600, 200, 0.22);
     if (hit) setTimeout(chime, 480);
 }
+
+/** One ice-piano note: a struck string with a glassy top. */
+export function note(hz: number) {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    [[1, 0.2, 1.6], [2, 0.07, 1.1], [3, 0.03, 0.7], [5.4, 0.018, 0.25]].forEach(([times, loud, long]) => {
+        const o = ctx!.createOscillator(), g = ctx!.createGain();
+        o.type = times === 1 ? 'triangle' : 'sine'; o.frequency.value = hz * times;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0005, t + long);
+        o.connect(g).connect(ctx!.destination); o.start(t); o.stop(t + long);
+    });
+}

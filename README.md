@@ -1,6 +1,6 @@
 # EyeSpeak
 
-A talking board you control by looking. Look at a word, hold, and it joins your message. Look at **SPEAK** and the computer says it out loud. It starts with a snowball fight against a yeti, which also shows how well the eye control is working.
+A talking board you control by looking. Look at a word, hold, and it joins your message. Look at **SPEAK** and the computer says it out loud. It opens with **Snow Day**: a snowball fight that also shows how well the eye control is working, and a giant ice piano.
 
 **This is an early version, not a medical device.** It has been tested with simulated input and one still picture of a face. It has not been tested with children. Always keep the person's usual way of communicating nearby, and involve a speech therapist.
 
@@ -22,7 +22,8 @@ Open the address it prints. No account or AI key is needed. `npm run build` make
 
 1. **Follow the ship.** Nine dots teach the app how this person's eyes move.
 2. **Snowball fight.** The yeti hides in 11 places. Hold your look on it to throw. **TALK** is always on screen, so nobody has to win to speak.
-3. **Talking board.** Twelve big keys, always in the same places. Nothing is spoken until SPEAK is picked, and it says exactly the words shown.
+3. **Ice piano.** Look at a key to play it, or follow the glowing keys through a song. The tunes are in the public domain.
+4. **Talking board.** Twelve big keys, always in the same places. Nothing is spoken until SPEAK is picked, and it says exactly the words shown.
 
 A key is picked once per look, a blink never picks anything, and picking pauses when no face is visible. Mouse, touch and eye trackers that move the mouse pointer also work, and are more precise than a webcam.
 

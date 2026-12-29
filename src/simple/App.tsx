@@ -2,14 +2,17 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { START, message, press, tiles, type Board, type Tile } from './board';
 import { IDLE, dwell, fit, look, type Model, type Sample } from './gaze';
 import { startCamera, type Face } from './camera';
-import { chime, localVoices, say, splat, wakeSound } from './voice';
+import { chime, localVoices, note as strikeNote, say, splat, wakeSound } from './voice';
 import Sky from './Sky';
+import Piano from './Piano';
 import Ship from './Ship';
+import { HZ, QUIET, finished, nextSong, strike, wanted } from './songs';
 import { Hill, Mound, Puff, Yeti } from './Snow';
 
-type Stage = 'setup' | 'starting' | 'face' | 'dots' | 'game' | 'result' | 'board';
+type Stage = 'setup' | 'starting' | 'face' | 'dots' | 'game' | 'result' | 'piano' | 'board';
 const DOTS = [[.5, .5], [.12, .12], [.5, .12], [.88, .12], [.88, .5], [.88, .88], [.5, .88], [.12, .88], [.12, .5]];
 const ROUNDS = 10, AIM = 700, HIDE = 6000, THROW = 1100; // snowball fight: throws, hold ms, yeti hides after ms, throw animation ms
+const TOUCH = 280, AGAIN = 420; // ice piano: ms of looking before a key sounds, and before a wanted note repeats
 const TALK = 11; // the last place in the snow is always the way to the talking board
 const SETTLE = 900, RECORD = 1300; // ms at each dot
 const saved = (k: string, d: string) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
@@ -76,9 +79,27 @@ export default function App() {
     }, [stage, game.shot, nextYeti]);
     const play = () => { nextYeti(true); setStage('game'); };
 
+    // Ice piano
+    const [playing, setPlaying] = useState(QUIET);
+    const playingRef = useRef(playing);
+    const hitNote = useCallback((i: number) => {
+        strikeNote(HZ[i]);
+        const was = playingRef.current, now = strike(was, i);
+        playingRef.current = now; setPlaying(now);
+        if (finished(now) && !finished(was)) { setSpoken(n => n + 1); [0, 2, 4, 7].forEach((k, j) => setTimeout(() => strikeNote(HZ[k]), 500 + j * 110)); }
+    }, []);
+    const openPiano = useCallback(() => { playingRef.current = QUIET; setPlaying(QUIET); restUntil.current = performance.now() + 600; setStage('piano'); }, []);
+    const pianoPick = useCallback((id: string) => {
+        if (sound) chime();
+        restUntil.current = performance.now() + 700;
+        if (id === 'talk') setStage('board');
+        else if (id === 'snow') { nextYeti(true); setStage('game'); }
+        else { playingRef.current = nextSong(playingRef.current); setPlaying(playingRef.current); }
+    }, [sound, nextYeti]);
+
     // Looking (or resting the mouse) on a key long enough picks it.
     useEffect(() => {
-        if (stage !== 'board' && stage !== 'game') return;
+        if (stage !== 'board' && stage !== 'game' && stage !== 'piano') return;
         let raf = 0, before = performance.now(), d = IDLE;
         const move = (e: PointerEvent) => { if (!useCam.current && e.pointerType === 'mouse') point.current = { x: e.clientX, y: e.clientY }; };
         const leave = () => { if (!useCam.current) point.current = null; };
@@ -92,16 +113,20 @@ export default function App() {
             }
             const p = now < restUntil.current ? null : point.current;
             const id = p ? document.elementFromPoint(p.x, p.y)?.closest('[data-key]')?.getAttribute('data-key') ?? null : null;
-            const need = stage === 'game' && id !== 'talk' && d.id !== 'talk' ? AIM : hold;
+            const isNote = !!d.id?.startsWith('note:');
+            // A song with the same note twice plays on while the look stays on that key.
+            if (isNote && d.done && (d.ms += dt) > TOUCH + AGAIN && wanted(playingRef.current) === +d.id!.slice(5)) d = { ...d, ms: TOUCH, done: false };
+            const need = stage === 'piano' ? (isNote ? TOUCH : hold) : stage === 'game' && id !== 'talk' && d.id !== 'talk' ? AIM : hold;
             if (stage === 'game' && gameRef.current.shot < 0 && (p || !useCam.current)) { waited.current += dt; if (waited.current > HIDE) nextYeti(false); }
             const r = dwell(d, id, dt, need); d = r.next;
             setCharge({ id: d.id, p: d.done ? 0 : Math.min(1, d.ms / need) });
-            if (r.pick && stage === 'game') { if (d.id === 'talk') { if (sound) chime(); restUntil.current = now + 700; setStage('board'); } else throwAt(+d.id!.slice(5)); }
+            if (r.pick && stage === 'piano') { if (isNote) hitNote(+d.id!.slice(5)); else pianoPick(d.id!); }
+            else if (r.pick && stage === 'game') { if (d.id === 'talk') { if (sound) chime(); restUntil.current = now + 700; setStage('board'); } else throwAt(+d.id!.slice(5)); }
             else if (r.pick) { const t = tiles(boardRef.current).find(k => k?.id === d.id); if (t) pick(t); }
         };
         addEventListener('pointermove', move); document.documentElement.addEventListener('pointerleave', leave); raf = requestAnimationFrame(tick);
         return () => { cancelAnimationFrame(raf); removeEventListener('pointermove', move); document.documentElement.removeEventListener('pointerleave', leave); };
-    }, [stage, hold, sound, pick, nextYeti, throwAt]);
+    }, [stage, hold, sound, pick, nextYeti, throwAt, hitNote, pianoPick]);
 
     const onFace = useCallback((f: Face) => {
         face.current = f;
@@ -113,9 +138,9 @@ export default function App() {
         }
     }, []);
 
-    const begin = async (cam: boolean, then: 'board' | 'game' = 'board') => {
+    const begin = async (cam: boolean, then: 'board' | 'game' | 'piano' = 'board') => {
         wakeSound(); useCam.current = cam; point.current = null; model.current = null; setNote('');
-        if (!cam) return then === 'game' ? play() : setStage('board');
+        if (!cam) return then === 'game' ? play() : then === 'piano' ? openPiano() : setStage('board');
         if (stopCam.current) return setStage('face');
         setStage('starting');
         try { stopCam.current = await startCamera(video.current!, onFace); setStage('face'); }
@@ -161,11 +186,11 @@ export default function App() {
         return () => cancelAnimationFrame(raf);
     }, [stage]);
 
-    const text = message(board), good = game.hits >= 8, flying = stage === 'board' || stage === 'game';
+    const text = message(board), good = game.hits >= 8, flying = stage === 'board' || stage === 'game' || stage === 'piano';
     return (
         <main className={'app' + (stage === 'board' ? ' board' : stage === 'game' ? ' game' : '')}>
             <section className="window">
-                <Sky spoken={spoken} snow={stage === 'game' || stage === 'result'} />
+                <Sky spoken={spoken} snow={stage === 'game' || stage === 'result' || stage === 'piano'} />
                 <div className="glass" aria-hidden="true" />
                 {stage === 'board' && <>
                     <p className={'message' + (board.spoken ? ' spoken' : '')} style={{ fontSize: `clamp(1.6rem, ${Math.min(6.2, 105 / Math.max(12, text.length))}vw, 6rem)` }}>
@@ -174,7 +199,7 @@ export default function App() {
                 </>}
 {stage === 'game' && <p className="message score">{game.round || game.shot >= 0 ? <span key={game.hits}>{game.hits} {game.hits === 1 ? 'hit' : 'hits'}</span> : <span>Look at the yeti!</span>}</p>}
                 {flying && <>
-                    <div className="corner">{stage === 'board' && <button onClick={play}>Snowball fight</button>}<button onClick={quit}>Exit</button></div>
+                    <div className="corner">{stage === 'board' && <button onClick={play}>Snowball fight</button>}{stage !== 'piano' && <button onClick={openPiano}>Ice piano</button>}<button onClick={quit}>Exit</button></div>
                     {(note || (useCam.current && !faceSeen)) && <p className="alert" role="status">{note || 'I can’t see a face. Move closer to the camera.'}</p>}
                 </>}
             </section>
@@ -207,14 +232,16 @@ export default function App() {
                 </button>
             </section>}
 
+            {stage === 'piano' && <Piano playing={playing} charge={charge} onNote={hitNote} onPick={pianoPick} />}
+
             {(stage === 'setup' || stage === 'starting') && <section className="setup">
                 <div className="title"><h1>EyeSpeak</h1><p>Look at a word. Hold. Say it out loud.</p></div>
                 <div className="ship"><Ship /></div>
                 <div className="panel">
                     <div className="go">
                         <button className="main" disabled={stage === 'starting'} onClick={() => begin(true)}>{stage === 'starting' ? 'Starting the camera…' : 'Start with the camera'}</button>
-                        <button onClick={() => begin(false)}>Use a mouse, touch or eye tracker</button>
-                        <button onClick={() => begin(false, 'game')}>Snowball fight with a mouse or eye tracker</button>
+                        <button onClick={() => begin(false)}>Talk with a mouse, touch or eye tracker</button>
+                        <div className="snowday"><b>Snow Day</b><button onClick={() => begin(false, 'game')}>Snowball fight</button><button onClick={() => begin(false, 'piano')}>Ice piano</button></div>
                     </div>
                     <div className="options">
                         <label>Look time: {(hold / 1000).toFixed(1)} seconds
@@ -249,6 +276,7 @@ export default function App() {
                 <div className="pair">
                     <button className={good ? 'main' : ''} onClick={() => setStage('board')}>Open the talking board</button>
                     <button onClick={play}>Play again</button>
+                    <button onClick={openPiano}>Ice piano</button>
                     {useCam.current && <button className={good ? '' : 'main'} onClick={() => setStage('dots')}>Follow the ship again</button>}
                 </div>
             </section>}

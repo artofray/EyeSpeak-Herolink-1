@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { START, message, predict, press, tiles } from '../src/simple/board.ts';
 import { IDLE, dwell, features, fit, look } from '../src/simple/gaze.ts';
+import { HZ, QUIET, SONGS, finished, nextSong, strike, wanted } from '../src/simple/songs.ts';
 
 const run = (...labels) => labels.reduce((b, l) => {
     const t = tiles(b).find(t => t?.label === l);
@@ -43,6 +44,16 @@ test('a look must be held, picks once, and survives a short wobble', () => {
     go('a', 9000); assert.equal(picks, 1, 'staring must not repeat');
     go(null, 400); go('a', 1600); assert.equal(picks, 2);
     go('b', 1000); go(null, 400); go('b', 1000); assert.equal(picks, 2, 'looking away resets');
+});
+
+test('songs: the right note moves on, a wrong one costs nothing, and every tune can be finished', () => {
+    for (let song = 0; song < SONGS.length; song++) {
+        let p = { ...QUIET, song };
+        for (const n of SONGS[song].notes) { assert.equal(wanted(p), n); const at = p.at; p = strike(p, (n + 1) % 8); assert.equal(p.at, at); p = strike(p, n); assert.equal(p.at, at + 1); }
+        assert.ok(finished(p)); assert.equal(wanted(p), -1);
+    }
+    assert.equal(SONGS.reduce(p => nextSong(p), nextSong(QUIET)).song, -1, 'after the last song comes free play');
+    assert.ok(SONGS.every(s => s.notes.every(n => HZ[n])));
 });
 
 // A made-up face whose eyes turn towards a screen point, with camera noise and small head sway.
